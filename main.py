@@ -1,5 +1,5 @@
 """
-soundgame — audio-first keyboard toy for toddlers.
+keyzoo — audio-first keyboard toy for toddlers.
 
 The Pygame window is intentionally black and empty. It exists only so the OS
 gives us a reliable keyboard event stream. All feedback to the child is audio.
@@ -362,7 +362,7 @@ class Game:
         flags = pygame.FULLSCREEN if FULLSCREEN else 0
         size = (0, 0) if FULLSCREEN else (WINDOW_WIDTH, WINDOW_HEIGHT)
         self._screen = pygame.display.set_mode(size, flags)
-        pygame.display.set_caption("soundgame")
+        pygame.display.set_caption("keyzoo")
         pygame.mouse.set_visible(False)
 
         # Asset root is the directory that contains this script.
