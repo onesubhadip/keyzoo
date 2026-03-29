@@ -13,6 +13,11 @@ build/
 .claude/memory/
 .claude/settings.local.json
 
+# Audio assets — bring your own sounds (see README and docs/converting-audio.md)
+assets/**/*.wav
+assets/**/*.mp3
+assets/**/*.ogg
+
 # OS
 .DS_Store
 Thumbs.db
