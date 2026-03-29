@@ -17,13 +17,13 @@ import pygame
 # ============================================================
 
 # Display
-FULLSCREEN = True        # False = windowed (handy during development)
+FULLSCREEN = False        # False = windowed (handy during development)
 WINDOW_WIDTH = 800       # only used when FULLSCREEN = False
 WINDOW_HEIGHT = 600
 
 # Show a small text overlay with the current mode and last key pressed.
 # Useful during development; leave False for actual child use.
-DEV_TEXT = False
+DEV_TEXT = True
 
 # Audio mixer settings. A small buffer reduces the delay between a key press
 # and the sound playing — important for a responsive toy.
@@ -35,6 +35,11 @@ MIXER_BUFFER = 512       # frames per buffer; lower = less latency
 # Minimum milliseconds between sound triggers for the same key.
 # Prevents a flood of sounds when a key is held down.
 DEBOUNCE_MS = 300
+
+# When False (default), a new key press stops the currently playing sound
+# before starting the next one — only one content sound at a time.
+# Set True to allow sounds to overlap freely (original behaviour).
+OVERLAP_SOUNDS = False
 
 # The mode that is active when the app starts.
 DEFAULT_MODE = "animals"
@@ -124,7 +129,13 @@ class SoundBank:
     Loading on demand during the main loop would cause noticeable delay.
     """
 
-    def __init__(self, asset_dir: Path, mode_dirs: dict[str, str], ui_dir: str) -> None:
+    def __init__(
+        self,
+        asset_dir: Path,
+        mode_dirs: dict[str, str],
+        ui_dir: str,
+        overlap: bool = False,
+    ) -> None:
         # sounds["animals"] = [Sound, Sound, ...]
         self.sounds: dict[str, list[pygame.mixer.Sound]] = {}
         for mode, subdir in mode_dirs.items():
@@ -136,6 +147,13 @@ class SoundBank:
         # UI cues are optional; missing ones are stored as None
         self.ui: dict[str, pygame.mixer.Sound | None] = {}
         self._load_ui_cues(asset_dir / ui_dir)
+
+        # Dedicated channel for content sounds.
+        # When overlap=False, channel.play() stops any current sound automatically
+        # so only one content sound plays at a time.
+        self._channel: Optional[pygame.mixer.Channel] = (
+            None if overlap else pygame.mixer.Channel(0)
+        )
 
     def _load_dir(self, path: Path) -> list[pygame.mixer.Sound]:
         """Load all .wav/.ogg/.mp3 files from a directory. Skips missing or corrupt files."""
@@ -197,7 +215,12 @@ class SoundBank:
             self.play_ui("error")
             return False
 
-        random.choice(pool).play()
+        sound = random.choice(pool)
+        if self._channel is not None:
+            # Stops the current sound and immediately starts the new one.
+            self._channel.play(sound)
+        else:
+            sound.play()
         return True
 
     def play_ui(self, cue: str) -> None:
@@ -345,7 +368,7 @@ class Game:
         # Asset root is the directory that contains this script.
         asset_root = Path(__file__).parent / ASSET_DIR
 
-        self._sound_bank = SoundBank(asset_root, MODE_DIRS, UI_DIR)
+        self._sound_bank = SoundBank(asset_root, MODE_DIRS, UI_DIR, overlap=OVERLAP_SOUNDS)
         self._mode_manager = ModeManager(DEFAULT_MODE, self._sound_bank)
         self._input_handler = InputHandler(
             mode_keys=MODE_KEY_MAP,

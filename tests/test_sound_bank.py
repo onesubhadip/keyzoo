@@ -26,11 +26,12 @@ def mixer_init():
     pygame.mixer.quit()
 
 
-def make_bank(tmp_path: Path) -> SoundBank:
+def make_bank(tmp_path: Path, overlap: bool = False) -> SoundBank:
     """Return a SoundBank instance bypassing __init__, with empty state."""
     bank = SoundBank.__new__(SoundBank)
     bank.sounds = {}
     bank.ui = {}
+    bank._channel = None if overlap else pygame.mixer.Channel(0)
     return bank
 
 
