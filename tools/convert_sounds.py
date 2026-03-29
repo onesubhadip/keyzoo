@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-convert_sounds.py — convert MP3s to WAV for use in soundgame.
+convert_sounds.py — convert MP3s to WAV for use in keyzoo.
 
 Usage:
     python3 tools/convert_sounds.py <input_folder> <output_folder> [options]
@@ -160,7 +160,7 @@ def convert_folder(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Convert MP3/audio files to WAV for soundgame.",
+        description="Convert MP3/audio files to WAV for keyzoo.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )

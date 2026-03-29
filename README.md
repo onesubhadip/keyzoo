@@ -1,4 +1,4 @@
-# soundgame
+# keyzoo
 
 An audio-first keyboard toy for toddlers, built with Pygame.
 
@@ -26,7 +26,7 @@ Default mode on startup: **animals**.
 
 ```bash
 git clone <repo>
-cd soundgame
+cd keyzoo
 
 uv venv
 uv pip install -r requirements.txt

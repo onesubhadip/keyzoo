@@ -1,4 +1,4 @@
-# Converting MP3 files to WAV for soundgame
+# Converting MP3 files to WAV for keyzoo
 
 This app works best with WAV files. This guide shows how to convert your MP3s
 using **ffmpeg** — a free, open-source command-line tool.
